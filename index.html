@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hindi Flashcards</title>
+
+<!-- Google fonts: Figtree + Noto Sans Devanagari (for Hindi script) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,300..900;1,300..900&family=Noto+Sans+Devanagari:wght@400..700&display=swap"
+rel="stylesheet">
+
+<!-- Favicon -->
+<link rel="shortcut icon" type="image/svg+xml" href="img/favicon.svg">
+
+<!-- jQuery UI CSS (useful but not required for Boostrap v5.x) -->
+<link rel="stylesheet" href="https://ajax.googleapis.com/ajax/libs/jqueryui/1.12.1/themes/smoothness/jquery-ui.css">
+
+<!-- Bootstrap CSS -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"
+   integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" crossorigin="anonymous">
+
+<!-- Bootstrap Icons -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+
+<!-- Local CSS -->
+<link href="css/main.css" rel="stylesheet">
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+<!-- Simple Navbar (full) -->
+<nav class='navbar navbar-expand-lg text-bg-light' data-bs-theme='light'>
+   <div class='container-fluid'><a class='navbar-brand fs-3' href='#study'><span class="brand-mark me-2"
+            lang="hi">हिं</span>Hindi Flashcards</a><button class='navbar-toggler' type='button'
+         data-bs-toggle='collapse' data-bs-target='#main-nav' aria-controls='main-nav' aria-expanded='false'
+         aria-label='Toggle navigation'><span class='navbar-toggler-icon'></span></button>
+      <div class='collapse navbar-collapse' id='main-nav'>
+         <ul class='navbar-nav ms-auto my-2 my-lg-0'>
+            <li class='nav-item'><a class='nav-link' href='#study' data-view="study"><i
+                     class="bi bi-card-text me-2"></i>Study</a></li>
+            <li class='nav-item'><a class='nav-link' href='#add' data-view="add"><i
+                     class="bi bi-plus-circle me-2"></i>Add Words</a></li>
+         </ul>
+      </div>
+   </div>
+</nav>
+
+<!-- wrapper div -->
+<main class="flex-shrink-0">
+<div class="container pb-5" id="wrapper">
+
+   <!-- ===================== STUDY VIEW ===================== -->
+   <section id="view-study" class="app-view">
+      <h3 class="mt-4 mb-2">Study</h3>
+      <p class="lead">Tap or click a card to flip it. If you know the word, hit the green check to set it aside.</p>
+
+      <!-- Controls -->
+      <div class="d-flex flex-wrap align-items-center gap-2 my-4" id="controls">
+         <button id="btn-shuffle" class="btn btn-primary"><i class="bi bi-shuffle me-2"></i>Shuffle</button>
+         <button id="btn-refresh" class="btn btn-outline-primary"><i class="bi bi-arrow-repeat me-2"></i>Refresh</button>
+         <button id="btn-reset-known" class="btn btn-outline-danger"><i class="bi bi-arrow-counterclockwise me-2"></i>Reset Known</button>
+
+         <div class="d-flex flex-wrap align-items-center gap-2 ms-lg-auto">
+            <select id="filter-level" class="form-select w-auto" aria-label="How many words">
+               <option value="100">Most common 100</option>
+               <option value="500">Most common 500</option>
+               <option value="1000">Most common 1,000</option>
+               <option value="2500">Most common 2,500</option>
+               <option value="5000">Most common 5,000</option>
+               <option value="0">All words</option>
+            </select>
+            <select id="filter-category" class="form-select w-auto" aria-label="Filter by category">
+               <option value="">All categories</option>
+            </select>
+            <div class="btn-group" role="group" aria-label="Which side shows first">
+               <input type="radio" class="btn-check" name="front-side" id="front-english" value="english" autocomplete="off">
+               <label class="btn side-toggle" for="front-english">English first</label>
+               <input type="radio" class="btn-check" name="front-side" id="front-hindi" value="hindi" autocomplete="off">
+               <label class="btn side-toggle" for="front-hindi">Hindi first</label>
+            </div>
+         </div>
+      </div>
+
+      <p id="card-counter" class="fs-5 fw-bold text-muted mb-4"></p>
+
+      <div id="flashcard-container" class="row g-4"></div>
+
+      <div class="text-center mt-4">
+         <button id="btn-more" class="btn btn-outline-primary d-none"></button>
+      </div>
+
+      <div id="all-done" class="text-center py-5 d-none">
+         <i class="bi bi-trophy-fill text-success display-1"></i>
+         <h3 class="mt-3">Nice work!</h3>
+         <p class="lead">You've marked every card in this set as known.</p>
+         <button class="btn btn-success btn-lg" id="btn-reset-known-2"><i
+               class="bi bi-arrow-counterclockwise me-2"></i>Study them again</button>
+      </div>
+
+      <div id="load-error" class="alert alert-danger d-none"></div>
+   </section>
+
+   <!-- ===================== ADD VIEW ===================== -->
+   <section id="view-add" class="app-view d-none">
+      <h3 class="mt-4 mb-2">Add Words</h3>
+      <p class="lead">New words show up in your deck right away.</p>
+
+      <div class="row g-4">
+         <div class="col-lg-6">
+            <div class="card">
+               <div class="card-body p-4">
+                  <form id="add-form" novalidate>
+                     <div class="mb-3">
+                        <label for="in-hindi" class="form-label">Hindi (Devanagari) <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control form-control-lg hindi-text" id="in-hindi" lang="hi" required
+                           placeholder="नमस्ते">
+                        <div class="invalid-feedback">Hindi is required.</div>
+                     </div>
+                     <div class="mb-3">
+                        <label for="in-translit" class="form-label">Transliteration</label>
+                        <input type="text" class="form-control" id="in-translit" placeholder="namaste">
+                     </div>
+                     <div class="mb-3">
+                        <label for="in-english" class="form-label">English <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="in-english" required placeholder="hello">
+                        <div class="invalid-feedback">English is required.</div>
+                     </div>
+                     <div class="mb-3">
+                        <label for="in-category" class="form-label">Category</label>
+                        <input type="text" class="form-control" id="in-category" list="category-list"
+                           placeholder="greetings">
+                        <datalist id="category-list"></datalist>
+                     </div>
+                     <div class="mb-4">
+                        <label for="in-notes" class="form-label">Notes</label>
+                        <input type="text" class="form-control" id="in-notes" placeholder="Optional hint or usage note">
+                     </div>
+                     <button type="submit" class="btn btn-primary btn-lg"><i class="bi bi-plus-lg me-2"></i>Add card</button>
+                  </form>
+                  <div id="add-status" class="mt-3" role="status"></div>
+               </div>
+            </div>
+         </div>
+
+         <div class="col-lg-6">
+            <div class="card">
+               <div class="card-body p-4">
+                  <h5 class="card-title">Saved on this device only</h5>
+                  <p class="text-muted small mb-3">These live in this browser's storage. Write them into
+                     <code>data/cards.json</code> to make them permanent and available on every device.</p>
+
+                  <ul id="pending-list" class="list-group mb-4"></ul>
+
+                  <div class="d-flex flex-wrap gap-2">
+                     <button id="btn-write-file" class="btn btn-success d-none"><i
+                           class="bi bi-save me-2"></i>Write to cards.json</button>
+                     <button id="btn-download" class="btn btn-outline-secondary"><i
+                           class="bi bi-download me-2"></i>Download cards.json</button>
+                  </div>
+                  <p id="write-help" class="small text-muted mt-3 mb-0"></p>
+               </div>
+            </div>
+         </div>
+      </div>
+   </section>
+
+</div>
+</main>
+
+<footer class="mt-auto py-4 text-bg-light">
+   <div class="container small text-muted">
+      Progress is saved in this browser. Add words in <code>data/cards.json</code> any time.
+   </div>
+</footer>
+
+<!-- jquery (optional in BS v5.x) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.0/jquery.min.js"
+   integrity="sha512-3gJwYpMe3QewGELv8k/BX9vcqhryRdzRMxVfq6ngyWXwo03GFEzjsUm8Q7RZcHPHksttq7/GFoxjCVUjkjvPdw=="
+   crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+<!-- jquery ui (optional in BS v5.x)-->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.13.2/jquery-ui.min.js"
+   integrity="sha512-57oZ/vW8ANMjR/KQ6Be9v/+/h6bq9/l3f0Oc7vn6qMqyhvPd1cvKBRWWpzu0QoneImqr2SkmO4MSqU+RpHom3Q=="
+   crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+<!-- boostrap bundle -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"
+   integrity="sha384-geWF76RCwLtnZ8qwWowPQNguL3RmwHVBC9FhGdlKrxdiJJigb/j/68SIy3Te4Bkz" crossorigin="anonymous"></script>
+
+<!-- Local JS -->
+<script src="js/main.js"></script>
+
+</body>
+</html>
