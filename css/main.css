@@ -26,6 +26,114 @@ body {
    }
 }
 
+/* Filter bar sticks to the top of the screen while scrolling the cards */
+.sticky-filters {
+   position: sticky;
+   top: 0;
+   z-index: 1020;
+   background: var(--bs-body-bg);
+   padding: .75rem 0;
+   transition: box-shadow .2s;
+}
+
+/* Once stuck, stretch the white bar to the gutters and add a soft shadow */
+.sticky-filters.is-stuck {
+   margin-left: -1rem;
+   margin-right: -1rem;
+   padding-left: 1rem;
+   padding-right: 1rem;
+   box-shadow: 0 6px 8px -6px rgba(0, 0, 0, .2);
+}
+
+/* Active category: gray (secondary) badge next to the count, and a blue outline on the dropdown */
+.category-badge {
+   display: inline-flex;
+   align-items: center;
+   font-size: .85rem;
+   font-weight: 600;
+   color: #fff;
+   background: var(--bs-secondary);
+   border-radius: 50rem;
+   vertical-align: middle;
+}
+
+.btn-clear-category {
+   border: 0;
+   background: rgba(255, 255, 255, .25);
+   color: #fff;
+   border-radius: 50%;
+   width: 1.1rem;
+   height: 1.1rem;
+   font-size: .55rem;
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+}
+
+.btn-clear-category:hover {
+   background: rgba(255, 255, 255, .45);
+}
+
+.form-select.is-filtered {
+   border-color: var(--link-blue);
+   box-shadow: 0 0 0 1px var(--link-blue);
+}
+
+/* Back-to-top button */
+.btn-to-top {
+   position: fixed;
+   right: 1.25rem;
+   bottom: 1.25rem;
+   z-index: 1030;
+   width: 3rem;
+   height: 3rem;
+   border-radius: 50%;
+   font-size: 1.4rem;
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   box-shadow: 0 4px 10px rgba(0, 0, 0, .2);
+   opacity: 0;
+   visibility: hidden;
+   transition: opacity .2s, visibility .2s;
+}
+
+.btn-to-top.is-visible {
+   opacity: 1;
+   visibility: visible;
+}
+
+@media (max-width: 575.98px) {
+   /* Keep the stuck bar compact on phones */
+   .sticky-filters .form-select,
+   .sticky-filters .btn {
+      font-size: .9rem;
+      padding-top: .3rem;
+      padding-bottom: .3rem;
+   }
+   .sticky-filters #card-counter {
+      font-size: 1rem !important;
+      width: 100%;
+   }
+   /* Once stuck on a phone, keep just the two dropdowns, side by side on one row */
+   .sticky-filters.is-stuck #card-counter,
+   .sticky-filters.is-stuck .btn-group {
+      display: none;
+   }
+   .sticky-filters.is-stuck > div {
+      width: 100%;
+      flex-wrap: nowrap !important;
+   }
+   .sticky-filters.is-stuck .form-select {
+      flex: 1 1 auto;
+      min-width: 0;
+      width: auto;
+      padding-left: .6rem;
+      padding-right: 1.75rem;
+      background-position: right .5rem center;
+   }
+}
+
 /* Brand */
 .brand-mark {
    display: inline-flex;
@@ -140,9 +248,17 @@ body {
    font-size: 1rem;
 }
 
+/* Transliteration under the Hindi on the back of the card (double the base 1rem) */
 .term-translit {
+   font-size: 2rem;
+   line-height: 1.2;
    font-style: italic;
    color: var(--bs-secondary);
+}
+
+/* Phrase cards also show the word chips (each with its own transliteration), so keep this line smaller there */
+.has-breakdown .term-translit {
+   font-size: 1.25rem;
 }
 
 .term-notes {
@@ -213,9 +329,48 @@ body {
 
 @media (max-width: 575.98px) {
    :root {
-      --card-height: 340px;
+      --card-height: 370px;
    }
    .term-main {
       font-size: 2.2rem;
    }
+}
+
+/* One font size for English on every card (the size "to accept, agree" had).
+   Kept last so it wins over the phone and phrase-card sizes above. */
+.term-main.is-english {
+   font-size: 1.7rem;
+}
+
+/* Plain gray icons in the bottom corners of the back of each card: trash (left), pencil (right) */
+.btn-corner {
+   position: absolute;
+   bottom: .5rem;
+   padding: .25rem .4rem;
+   border: 0;
+   background: none;
+   color: var(--bs-secondary);
+   font-size: 1.15rem;
+   line-height: 1;
+   z-index: 2;
+}
+
+.btn-remove-card { left: .5rem; }
+.btn-edit-card { right: .5rem; }
+
+.btn-corner:hover,
+.btn-corner:focus-visible {
+   color: var(--bs-dark);
+   background: none;
+}
+
+/* The edit form wraps header, body and footer; let them lay out as if the form weren't there */
+.d-contents {
+   display: contents;
+}
+
+/* Removed-cards list can get long; let it scroll */
+.removed-list {
+   max-height: 22rem;
+   overflow-y: auto;
 }

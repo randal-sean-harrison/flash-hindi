@@ -25,7 +25,7 @@ rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
 
 <!-- Local CSS -->
-<link href="css/main.css" rel="stylesheet">
+<link href="css/main.css?v=7" rel="stylesheet">
 </head>
 <body class="d-flex flex-column min-vh-100">
 
@@ -65,9 +65,10 @@ rel="stylesheet">
          <p class="lead mb-0">Tap or click a card to flip it. If you know the word, hit the green check to set it aside.</p>
       </div>
 
-      <!-- Filters -->
-      <div class="d-flex flex-wrap align-items-center gap-2 my-4" id="controls">
-         <div class="d-flex flex-wrap align-items-center gap-2 ms-lg-auto">
+      <!-- Filters + counter: sticks to the top of the screen while you scroll through cards -->
+      <div class="sticky-filters d-flex flex-wrap align-items-center gap-2 mt-3 mb-4" id="controls">
+         <p id="card-counter" class="fs-5 fw-bold text-muted mb-0 me-auto"></p>
+         <div class="d-flex flex-wrap align-items-center gap-2">
             <select id="filter-level" class="form-select w-auto" aria-label="How many words">
                <option value="100">Most common 100</option>
                <option value="500">Most common 500</option>
@@ -87,8 +88,6 @@ rel="stylesheet">
             </div>
          </div>
       </div>
-
-      <p id="card-counter" class="fs-5 fw-bold text-muted mb-4"></p>
 
       <div id="flashcard-container" class="row g-4"></div>
 
@@ -167,12 +166,114 @@ rel="stylesheet">
                   <p id="write-help" class="small text-muted mt-3 mb-0"></p>
                </div>
             </div>
+
+            <!-- Cards taken out of the deck with the red button -->
+            <div class="card mt-4">
+               <div class="card-body p-4">
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                     <h5 class="card-title mb-0">Removed cards (<span id="removed-count">0</span>)</h5>
+                     <button id="btn-restore-all" class="btn btn-sm btn-outline-primary d-none"><i
+                           class="bi bi-arrow-counterclockwise me-1"></i>Restore all</button>
+                  </div>
+                  <p class="text-muted small mb-3">Cards you removed with the red button don't appear when studying.
+                     Writing or downloading cards.json marks them <code>"hidden": true</code> so they stay removed everywhere.</p>
+                  <ul id="removed-list" class="list-group removed-list"></ul>
+               </div>
+            </div>
          </div>
       </div>
    </section>
 
 </div>
 </main>
+
+<!-- Confirm removing a card from the deck -->
+<div class="modal fade" id="remove-modal" tabindex="-1" aria-labelledby="remove-modal-title" aria-hidden="true">
+   <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content">
+         <div class="modal-body p-4 text-center">
+            <h5 class="modal-title mb-3" id="remove-modal-title">Remove this card?</h5>
+            <div class="fs-2" lang="hi" id="remove-modal-hindi"></div>
+            <div class="text-muted mb-3" id="remove-modal-english"></div>
+            <p class="small text-muted mb-4">It won't appear in your study deck. You can bring it back any time
+               from <strong>Add Words → Removed cards</strong>.</p>
+            <button type="button" class="btn btn-primary w-100 mb-2" id="btn-confirm-remove">Yes, remove it</button>
+            <button type="button" class="btn btn-outline-danger w-100" data-bs-dismiss="modal">Cancel</button>
+         </div>
+      </div>
+   </div>
+</div>
+
+<!-- Edit a card's data (pencil button) -->
+<div class="modal fade" id="edit-modal" tabindex="-1" aria-labelledby="edit-modal-title" aria-hidden="true">
+   <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+      <div class="modal-content">
+         <form id="edit-form" novalidate class="d-contents">
+            <div class="modal-header">
+               <h5 class="modal-title" id="edit-modal-title"><i class="bi bi-pencil me-2"></i>Edit card</h5>
+               <span id="edit-status" class="ms-3"></span>
+               <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+               <div class="row g-3">
+                  <div class="col-md-6">
+                     <label for="edit-hindi" class="form-label">Hindi <span class="text-danger">*</span></label>
+                     <input type="text" class="form-control form-control-lg hindi-text" id="edit-hindi" lang="hi" required>
+                  </div>
+                  <div class="col-md-6">
+                     <label for="edit-transliteration" class="form-label">Transliteration (pronunciation)</label>
+                     <input type="text" class="form-control form-control-lg" id="edit-transliteration">
+                  </div>
+                  <div class="col-12">
+                     <label for="edit-english" class="form-label">English <span class="text-danger">*</span></label>
+                     <input type="text" class="form-control" id="edit-english" required>
+                  </div>
+                  <div class="col-md-6">
+                     <label for="edit-category" class="form-label">Category</label>
+                     <input type="text" class="form-control" id="edit-category" list="category-list">
+                  </div>
+                  <div class="col-md-6">
+                     <label class="form-label">Frequency rank</label>
+                     <div class="form-control-plaintext" id="edit-rank"></div>
+                  </div>
+                  <div class="col-12">
+                     <label for="edit-notes" class="form-label">Notes</label>
+                     <input type="text" class="form-control" id="edit-notes">
+                  </div>
+                  <div class="col-12">
+                     <label for="edit-literal" class="form-label">Literally</label>
+                     <input type="text" class="form-control" id="edit-literal" placeholder="Word-for-word translation (phrases)">
+                  </div>
+                  <div class="col-12">
+                     <label for="edit-breakdown" class="form-label">Word-by-word breakdown <span class="text-muted small">(JSON list, optional)</span></label>
+                     <textarea class="form-control font-monospace small" id="edit-breakdown" rows="4"
+                        placeholder='[{ "hindi": "…", "transliteration": "…", "english": "…" }]'></textarea>
+                  </div>
+                  <div class="col-12">
+                     <details>
+                        <summary class="small text-muted">Show this card's JSON</summary>
+                        <pre class="bg-light rounded-3 p-3 mt-2 mb-0 small" id="edit-json"></pre>
+                     </details>
+                  </div>
+               </div>
+               <div id="edit-error" class="alert alert-danger mt-3 mb-0 d-none" role="alert"></div>
+               <p class="small text-muted mt-3 mb-0">Changes are saved in this browser right away. Use
+                  <strong>Write to cards.json</strong> or <strong>Download cards.json</strong> on the Add Words page to make them permanent.</p>
+            </div>
+            <div class="modal-footer d-block">
+               <button type="submit" class="btn btn-primary w-100 mb-2">Save changes</button>
+               <button type="button" class="btn btn-outline-danger w-100" data-bs-dismiss="modal">Cancel</button>
+               <button type="button" class="btn btn-link btn-sm w-100 mt-1 d-none" id="btn-edit-undo">Undo my changes (back to cards.json)</button>
+            </div>
+         </form>
+      </div>
+   </div>
+</div>
+
+<!-- Back to top (jumps, no scrolling animation) -->
+<button type="button" id="btn-top" class="btn btn-primary btn-to-top" aria-label="Back to top">
+   <i class="bi bi-chevron-up"></i>
+</button>
 
 <footer class="mt-auto py-4 text-bg-light">
    <div class="container page-gutter small text-muted">
@@ -195,7 +296,7 @@ rel="stylesheet">
    integrity="sha384-geWF76RCwLtnZ8qwWowPQNguL3RmwHVBC9FhGdlKrxdiJJigb/j/68SIy3Te4Bkz" crossorigin="anonymous"></script>
 
 <!-- Local JS -->
-<script src="js/main.js"></script>
+<script src="js/main.js?v=7"></script>
 
 </body>
 </html>
