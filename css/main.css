@@ -31,7 +31,7 @@ body {
    position: sticky;
    top: 0;
    z-index: 1020;
-   background: var(--bs-body-bg);
+   background: var(--bs-light); /* match the gray page so the bar blends in */
    padding: .75rem 0;
    transition: box-shadow .2s;
 }
@@ -203,7 +203,6 @@ body {
    -webkit-backface-visibility: hidden;
    backface-visibility: hidden;
    border-radius: 1rem;
-   box-shadow: 0 4px 0 rgba(0, 0, 0, .08);
 }
 
 .flashcard .card-body {
@@ -218,7 +217,7 @@ body {
 
 .flashcard .card-back {
    transform: rotateY(180deg);
-   background-color: #f8f9fa;
+   background-color: #fff; /* both faces white so cards pop off the gray page */
 }
 
 .flashcard .card-header {
@@ -373,4 +372,13 @@ body {
 .removed-list {
    max-height: 22rem;
    overflow-y: auto;
+}
+
+/* Black navbar: brand and links in white (Bootstrap's dark theme would dim inactive links) */
+.navbar.bg-black {
+   --bs-navbar-color: #fff;
+   --bs-navbar-hover-color: rgba(255, 255, 255, .75);
+   --bs-navbar-active-color: #fff;
+   --bs-navbar-brand-color: #fff;
+   --bs-navbar-brand-hover-color: #fff;
 }

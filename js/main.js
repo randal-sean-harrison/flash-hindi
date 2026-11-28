@@ -557,7 +557,25 @@ document.getElementById('btn-restore-all').addEventListener('click', () => {
 
 // ---------- controls ----------
 
-document.getElementById('btn-shuffle').addEventListener('click', () => {
+// Shuffle is a toggle: on = random order (solid button), off = original order and a fresh read of cards.json
+const shuffleBtn = document.getElementById('btn-shuffle');
+
+function showShuffleState() {
+   const on = !!order;
+   shuffleBtn.classList.toggle('btn-primary', on);
+   shuffleBtn.classList.toggle('btn-outline-primary', !on);
+   shuffleBtn.setAttribute('aria-pressed', String(on));
+}
+
+shuffleBtn.addEventListener('click', async () => {
+   if (order) {
+      // Turn off: back to file order, re-read cards.json (picks up words you added)
+      order = null;
+      save(STORE.order, null);
+      showShuffleState();
+      await loadDeck();
+      return;
+   }
    const ids = allCards().map(idOf);
    for (let i = ids.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
@@ -565,15 +583,10 @@ document.getElementById('btn-shuffle').addEventListener('click', () => {
    }
    order = ids;
    save(STORE.order, order);
+   showShuffleState();
    renderDeck();
 });
-
-// Refresh: re-read cards.json (picks up words you added), restore file order, flip everything face-up
-document.getElementById('btn-refresh').addEventListener('click', async () => {
-   order = null;
-   save(STORE.order, null);
-   await loadDeck();
-});
+showShuffleState();
 
 function resetKnown() {
    known.clear();
