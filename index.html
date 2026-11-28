@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hindi Flashcards</title>
+<title>Flash Hindi</title>
 
 <!-- Google fonts: Figtree + Noto Sans Devanagari (for Hindi script) -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -30,9 +30,9 @@ rel="stylesheet">
 <body class="d-flex flex-column min-vh-100">
 
 <!-- Simple Navbar (full) -->
-<nav class='navbar navbar-expand-lg text-bg-light' data-bs-theme='light'>
-   <div class='container-fluid'><a class='navbar-brand fs-3' href='#study'><span class="brand-mark me-2"
-            lang="hi">हिं</span>Hindi Flashcards</a><button class='navbar-toggler' type='button'
+<nav class='navbar navbar-expand-lg text-bg-light py-3' data-bs-theme='light'>
+   <div class='container-fluid page-gutter'><a class='navbar-brand fs-3' href='#study'><span class="brand-mark me-2"
+            lang="hi">हिं</span>Flash Hindi</a><button class='navbar-toggler' type='button'
          data-bs-toggle='collapse' data-bs-target='#main-nav' aria-controls='main-nav' aria-expanded='false'
          aria-label='Toggle navigation'><span class='navbar-toggler-icon'></span></button>
       <div class='collapse navbar-collapse' id='main-nav'>
@@ -48,19 +48,25 @@ rel="stylesheet">
 
 <!-- wrapper div -->
 <main class="flex-shrink-0">
-<div class="container pb-5" id="wrapper">
+<div class="container page-gutter pt-3 pb-5" id="wrapper">
 
    <!-- ===================== STUDY VIEW ===================== -->
    <section id="view-study" class="app-view">
-      <h3 class="mt-4 mb-2">Study</h3>
-      <p class="lead">Tap or click a card to flip it. If you know the word, hit the green check to set it aside.</p>
-
-      <!-- Controls -->
-      <div class="d-flex flex-wrap align-items-center gap-2 my-4" id="controls">
+      <!-- Deck buttons -->
+      <div class="d-flex flex-wrap align-items-center gap-2 mt-4 mb-3" id="deck-buttons">
          <button id="btn-shuffle" class="btn btn-primary"><i class="bi bi-shuffle me-2"></i>Shuffle</button>
          <button id="btn-refresh" class="btn btn-outline-primary"><i class="bi bi-arrow-repeat me-2"></i>Refresh</button>
          <button id="btn-reset-known" class="btn btn-outline-danger"><i class="bi bi-arrow-counterclockwise me-2"></i>Reset Known</button>
+      </div>
 
+      <!-- Instructions -->
+      <div class="bg-light rounded-3 p-4" id="instructions">
+         <h3 class="mb-2">Instructions</h3>
+         <p class="lead mb-0">Tap or click a card to flip it. If you know the word, hit the green check to set it aside.</p>
+      </div>
+
+      <!-- Filters -->
+      <div class="d-flex flex-wrap align-items-center gap-2 my-4" id="controls">
          <div class="d-flex flex-wrap align-items-center gap-2 ms-lg-auto">
             <select id="filter-level" class="form-select w-auto" aria-label="How many words">
                <option value="100">Most common 100</option>
@@ -169,7 +175,7 @@ rel="stylesheet">
 </main>
 
 <footer class="mt-auto py-4 text-bg-light">
-   <div class="container small text-muted">
+   <div class="container page-gutter small text-muted">
       Progress is saved in this browser. Add words in <code>data/cards.json</code> any time.
    </div>
 </footer>

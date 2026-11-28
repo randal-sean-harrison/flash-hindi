@@ -1,4 +1,4 @@
-/* Hindi Flashcards
+/* Flash Hindi
  * - Deck comes from data/cards.json (edit that file any time).
  * - Words added in the app are kept in localStorage until written to cards.json.
  * - "Known" cards, the shuffle order and preferences are kept in localStorage.
@@ -423,10 +423,10 @@ const writeHelp = document.getElementById('write-help');
 if (canWriteFiles) {
    document.getElementById('btn-write-file').classList.remove('d-none');
    writeHelp.innerHTML = 'Click <strong>Write to cards.json</strong> and choose the file at ' +
-      '<code>hindi-course/data/cards.json</code>. The browser will ask once per visit for permission to save.';
+      '<code>flash-hindi/data/cards.json</code>. The browser will ask once per visit for permission to save.';
 } else {
    writeHelp.innerHTML = 'This browser can\'t save files directly (that needs Chrome or Edge on a computer). ' +
-      'Use <strong>Download cards.json</strong> and replace <code>hindi-course/data/cards.json</code> with the downloaded file.';
+      'Use <strong>Download cards.json</strong> and replace <code>flash-hindi/data/cards.json</code> with the downloaded file.';
 }
 
 document.getElementById('btn-write-file').addEventListener('click', async () => {
